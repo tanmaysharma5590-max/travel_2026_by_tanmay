@@ -8,3 +8,4 @@ psycopg-pool
 python-dotenv
 tavily-python
 requests
+python-dotenv
