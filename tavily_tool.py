@@ -1,36 +1,30 @@
-from tavily import TavilyClient
 import os
 from dotenv import load_dotenv
+from tavily import TavilyClient
 
 load_dotenv()
 
-# https://www.tavily.com/ -> Signup -> Dashboard -> API Keys
-# Key ko .env (local) ya Streamlit Secrets (deploy) me TAVILY_API_KEY naam se rakho.
 
-_client = None
+def tavily_search(query: str, max_results: int = 5) -> str:
+    """Tavily se web search karke results text mein return karta hai."""
+    api_key = os.getenv("TAVILY_API_KEY")
+    if not api_key:
+        return "Error: TAVILY_API_KEY set nahi hai."
 
+    try:
+        client = TavilyClient(api_key=api_key)
+        response = client.search(query=query, max_results=max_results)
+    except Exception as e:
+        return f"Search failed: {e}"
 
-def _get_client():
-    """Client lazily banta hai, taaki key missing hone par poora app import time pe crash na ho."""
-    global _client
-    if _client is None:
-        _client = TavilyClient(api_key=os.getenv("TAVILY_API_KEY"))
-    return _client
+    results = response.get("results", [])
+    if not results:
+        return "Koi result nahi mila."
 
-
-def tavily_search(query):
-    response = _get_client().search(query=query, max_results=5)
-
-    results = []
-
-    for i, r in enumerate(response["results"], 1):
-        title = r.get("title", "Unknown")
+    lines = []
+    for r in results:
+        title = r.get("title", "")
         url = r.get("url", "")
-        snippet = r.get("content", "").strip()
-        # Keep only the first 300 characters to avoid wall-of-text
-        if len(snippet) > 300:
-            snippet = snippet[:300].rsplit(" ", 1)[0] + "..."
-
-        results.append(f"{i}. **{title}**\n   {url}\n   {snippet}")
-
-    return "\n\n".join(results)
+        content = r.get("content", "")
+        lines.append(f"{title}\n{content}\nSource: {url}")
+    return "\n\n".join(lines)
