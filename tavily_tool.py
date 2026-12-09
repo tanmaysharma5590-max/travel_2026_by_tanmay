@@ -9,6 +9,13 @@ def tavily_search(query: str, max_results: int = 5) -> str:
     """Tavily se web search karke results text mein return karta hai."""
     api_key = os.getenv("TAVILY_API_KEY")
     if not api_key:
+        try:
+            import streamlit as st
+            api_key = st.secrets.get("TAVILY_API_KEY")
+        except Exception:
+            api_key = None
+
+    if not api_key:
         return "Error: TAVILY_API_KEY set nahi hai."
 
     try:
