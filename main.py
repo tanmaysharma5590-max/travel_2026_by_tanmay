@@ -28,7 +28,7 @@ from langchain_core.messages import (
 
 from langchain_groq import ChatGroq
 
-from tool.tavily_tool import tavily_search
+from tavily_tool import tavily_search
 from tool.flight_tool import search_flights
 from dotenv import load_dotenv
 load_dotenv()
